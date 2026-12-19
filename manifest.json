@@ -1,0 +1,65 @@
+{
+  "name": "kvmem-prefill-patch",
+  "description": "KVMem 弹性预填充/Windows HIP 补丁（需先打 rk4v4 补丁）",
+  "generated": "2026-12-19",
+  "baseline": {
+    "rk4v4_repo": "https://github.com/yanming119/kvmem-rk4v4-patch",
+    "rk4v4_commit": "8d279a7848534e48b00196dc932288ac8e66ffd2",
+    "root_commit": "6b957db7b84027f4ba906eadf4f1c9030c72bd16",
+    "sub_commit": "7c055a76967ea96006c82a996472f66daf0cad96",
+    "baseline_exe_sha256": "1D6602368E4C0536CAE7B34BE121FCA5E3DE0473C53EA254B9EDFA6E99C57F43"
+  },
+  "new": {
+    "exe_sha256": "869C6A804DE20E0D4A141DB2E9E0B91F901C70E562DD776AA2C23C5095AF89DE",
+    "exe_bytes": 33784832,
+    "exe_built": "2026-12-19 13:02:23",
+    "platform": "Windows HIP gfx1100 (RX 7900 XTX)"
+  },
+  "patch": {
+    "file": "patches/prefill-polystrata.patch",
+    "sha256": "3C69DAA02FD8040ABA98C722FCF8CE511CD7B545A4C923777AB1CC95039B06A0",
+    "bytes": 227909,
+    "files_changed": 28,
+    "insertions": 1876,
+    "deletions": 260,
+    "base": "rk4v4 打完后的源码树（snapshot 优先，缺失取子模块 git HEAD 7c055a7）",
+    "apply_verified": "git apply --check + git apply 在临时基线副本上通过，28 文件 sha256 与源目录一致"
+  },
+  "files": [
+    {"snapshot": "snapshot/engine/CMakeLists.txt", "kind": "source", "target": "backends/polystrata/engine/CMakeLists.txt", "bytes": 66233, "sha256": "B7228AC414F884D485F604E525B33786BE7F1B401AC9C9F9A97AEA5C8DC4E2A2"},
+    {"snapshot": "snapshot/engine/cmake/strata_poly.cmake", "kind": "source", "target": "backends/polystrata/engine/cmake/strata_poly.cmake", "bytes": 75863, "sha256": "4277E3B40531FFF16523BEB55D33F3555B45AB9FC496238E04BEB4B16C6B559B"},
+    {"snapshot": "snapshot/engine/include/strata/artifact/gguf_reader.hpp", "kind": "source", "target": "backends/polystrata/engine/include/strata/artifact/gguf_reader.hpp", "bytes": 42009, "sha256": "2429DEFF5F651B3CFB9DB2BB3D3BC3B24807444C7077D52C4D8CE99D57FDC1E4"},
+    {"snapshot": "snapshot/engine/include/strata/hip_compat/cuda.h", "kind": "source", "target": "backends/polystrata/engine/include/strata/hip_compat/cuda.h", "bytes": 5473, "sha256": "8F16FB622E82651ADA654D34041B5F5F9DC940E6F5C2F09BD3469B14B78A421A"},
+    {"snapshot": "snapshot/engine/include/strata/hip_compat/cuda_runtime.h", "kind": "source", "target": "backends/polystrata/engine/include/strata/hip_compat/cuda_runtime.h", "bytes": 10774, "sha256": "47CB1667B854CE8B00B0B500ECA796FF62D9AA430636F61A6EF5FFB06C181EE1"},
+    {"snapshot": "snapshot/engine/include/strata/poly/kernels.hpp", "kind": "source", "target": "backends/polystrata/engine/include/strata/poly/kernels.hpp", "bytes": 56182, "sha256": "FB3A5C45322CAC4F557C943EC4C897DDDC827114D4903A0D4E1B2773CF51AB52"},
+    {"snapshot": "snapshot/engine/include/strata/poly/vram_budget.hpp", "kind": "source", "target": "backends/polystrata/engine/include/strata/poly/vram_budget.hpp", "bytes": 19549, "sha256": "2003F702968DECACAEED03943979ECFCAFB4342CE3F6EF47A923D2AE392BBC2C"},
+    {"snapshot": "snapshot/engine/src/kernels/cuda/dense_i8_tc.cu", "kind": "source", "target": "backends/polystrata/engine/src/kernels/cuda/dense_i8_tc.cu", "bytes": 102984, "sha256": "83E54686A46BF0BD41768ABBAAFC24A26BAC74A71A3E91F49A11957C40EC6375"},
+    {"snapshot": "snapshot/engine/src/kernels/cuda/iq_kernels.cu", "kind": "source", "target": "backends/polystrata/engine/src/kernels/cuda/iq_kernels.cu", "bytes": 488831, "sha256": "AA6DDD536905FA86955924423D8B9D794F197895698043B79AC0C2D9719EF882"},
+    {"snapshot": "snapshot/engine/src/poly/cpu_experts.cpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/cpu_experts.cpp", "bytes": 39683, "sha256": "8CA5D82BC0C76C747176D60C399C8ECEF12FB1BACCE92A141C719617071711D8"},
+    {"snapshot": "snapshot/engine/src/poly/cpu_iq_avx2_8row.inc", "kind": "source", "target": "backends/polystrata/engine/src/poly/cpu_iq_avx2_8row.inc", "bytes": 17792, "sha256": "C62BF5BA05DFE6E3B75E515F2BA0E4596A30B16EE46881831707F0E795443311"},
+    {"snapshot": "snapshot/engine/src/poly/dense_tc.cu", "kind": "source", "target": "backends/polystrata/engine/src/poly/dense_tc.cu", "bytes": 29513, "sha256": "FCCC14B34297F1D3F00388F41F76F7447816CAA30082B6B38ED55409C3184334"},
+    {"snapshot": "snapshot/engine/src/poly/engine.cpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/engine.cpp", "bytes": 893419, "sha256": "A1368B0C4E078F27DFEF9F7C4B0E93F5D25DDBB63347A14B761093FFC41C51D8"},
+    {"snapshot": "snapshot/engine/src/poly/engine.hpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/engine.hpp", "bytes": 151715, "sha256": "0C9010B938FE00DF8A16DD159DBC5874D5AE33972AED66A904FD5A3A7AD0D456"},
+    {"snapshot": "snapshot/engine/src/poly/gemma4.cpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/gemma4.cpp", "bytes": 67755, "sha256": "3003244BA0A57D466564220EB2D993AD1CEE2B6FE2FFC35DDA20E8ACC349A068"},
+    {"snapshot": "snapshot/engine/src/poly/gemma4.hpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/gemma4.hpp", "bytes": 8944, "sha256": "69B1609523088F09536BDBBD9D579464766222041793268E1477F3E4171540BA"},
+    {"snapshot": "snapshot/engine/src/poly/inkling2.cpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/inkling2.cpp", "bytes": 227076, "sha256": "A912FD5005E874763734A4EEB732FC05A0F67FD023466DF2FFE74ACDAC581542"},
+    {"snapshot": "snapshot/engine/src/poly/inkling2.cu", "kind": "source", "target": "backends/polystrata/engine/src/poly/inkling2.cu", "bytes": 326852, "sha256": "A87014AD9BCED2B8A23BF4B0526B181B0F4D6A48BAA0D0E1ACA402C61BD953A0"},
+    {"snapshot": "snapshot/engine/src/poly/inkling2.hpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/inkling2.hpp", "bytes": 25971, "sha256": "18D427FB71CF0140C355F9493430072B9EF0A3B70B54D9D60CAF7EC2305650BE"},
+    {"snapshot": "snapshot/engine/src/poly/inkling2_kernels.hpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/inkling2_kernels.hpp", "bytes": 39679, "sha256": "8B23E19D0C69AEF4D6FBBB536302D484891639EA56D945BCDE5D2E6CAD72D62E"},
+    {"snapshot": "snapshot/engine/src/poly/inkling2_pictures.cpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/inkling2_pictures.cpp", "bytes": 1298, "sha256": "6969A2830A86DC6EA881C8BC7AC2F88C3A37129BC5DC01795FF5D33F14A4AF81"},
+    {"snapshot": "snapshot/engine/src/poly/kernels.cu", "kind": "source", "target": "backends/polystrata/engine/src/poly/kernels.cu", "bytes": 327597, "sha256": "383E130AC1A9E333ACECDBEF728D8FDD66F2AE7488AACEC5A8B71099697A5166"},
+    {"snapshot": "snapshot/engine/src/poly/mmq_own.cu", "kind": "source", "target": "backends/polystrata/engine/src/poly/mmq_own.cu", "bytes": 27430, "sha256": "6ED2CBCE688425E5344AC1883CA6603C6F89022E55DB193D82B38CD346048DE2"},
+    {"snapshot": "snapshot/engine/src/poly/prefill_q8_gemm.cu", "kind": "source", "target": "backends/polystrata/engine/src/poly/prefill_q8_gemm.cu", "bytes": 81117, "sha256": "675CD8280FEF36D1A50DDF69F58FCB713D79EF865F293CB08B326F13DDE5C5F3"},
+    {"snapshot": "snapshot/engine/src/poly/qwen35.cpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/qwen35.cpp", "bytes": 130039, "sha256": "31519A5DA7D287FFF35FCF00F7E18135C8BC16C8B1F0F090943FA1AB08DA853F"},
+    {"snapshot": "snapshot/engine/src/poly/qwen35.hpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/qwen35.hpp", "bytes": 13957, "sha256": "641B54813AE17F56C38803B71784B1D6270DD3727C31C61733D5E654ECED0D0F"},
+    {"snapshot": "snapshot/engine/src/poly/qwen4.hpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/qwen4.hpp", "bytes": 37280, "sha256": "83ADDF9BF5579A95E77894C4FB45B996491D3FA1C210E9905E438293AD1EE264"},
+    {"snapshot": "snapshot/engine/src/poly/vram_budget_test.cpp", "kind": "source", "target": "backends/polystrata/engine/src/poly/vram_budget_test.cpp", "bytes": 37843, "sha256": "9527A1DBF27467FAAE2A4AA0E4AE237B7F7CDD3EB724AFEE11F64AA7F8B70DD9"}
+  ],
+  "excluded": [
+    {"file": "engine/src/poly/qwen4.cpp", "reason": "相对 rk4v4 快照无变化（sha256 一致），不进补丁"},
+    {"file": "engine/src/poly/qwen4.cu", "reason": "相对 rk4v4 快照无变化（sha256 一致），不进补丁"},
+    {"file": "engine/src/poly/main.cpp", "reason": "相对 rk4v4 快照无变化（sha256 一致），不进补丁"},
+    {"file": "engine/src/poly/kvmem.cpp", "reason": "untracked 新增文件，rk4v4 补丁已含（sub-kvmem-new.patch），本轮无变化"}
+  ],
+  "license": {"repo": "Apache-2.0", "polystrata": "MIT"}
+}
