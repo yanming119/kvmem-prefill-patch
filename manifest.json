@@ -2,7 +2,7 @@
   "repo": "kvmem-prefill-patch",
   "name": "kvmem-prefill-patch",
   "description": "KVMem 弹性预填充 / Windows HIP 增量补丁（4 文件，需先打 rk4v4 补丁）",
-  "generated": "2026-12-19",
+  "generated": "2026-12-20",
   "baseline": {
     "rk4v4_repo": "https://github.com/yanming119/kvmem-rk4v4-patch",
     "rk4v4_commit": "8d279a7848534e48b00196dc932288ac8e66ffd2",
@@ -12,21 +12,21 @@
     "note": "基线是 rk4v4 补丁打完后的源码树：qwen4.hpp / engine.cpp 取 rk4v4 快照，cuda.h / cuda_runtime.h 取子模块 git HEAD 7c055a7 的 blob"
   },
   "new_exe": {
-    "sha256": "869C6A804DE20E0D4A141DB2E9E0B91F901C70E562DD776AA2C23C5095AF89DE",
+    "sha256": "285562DB49F2C2A3FE5D9BFDB8244B6C67CB50B631758735F67503C42F6013B1",
     "bytes": 33784832,
-    "built": "2026-12-19 13:02:23",
+    "built": "2026-12-20 13:39:01",
     "platform": "Windows HIP gfx1100 (RX 7900 XTX)"
   },
   "patch": {
     "path": "patches/prefill-polystrata.patch",
-    "sha256": "BDAD1B34E4C5A26488B208F36F995FFBF2FAD8F64EC9535EFD1B491E3D95E8D9",
-    "bytes": 19590,
-    "lines": 370,
+    "sha256": "60FBF6FF2265B45C35EDCC32C2FB9D64E5B3B66A3B81A397A9E56859FA602DC2",
+    "bytes": 20087,
+    "lines": 377,
     "files_changed": 4,
-    "insertions": 153,
+    "insertions": 160,
     "deletions": 29,
     "encoding": "UTF-8, LF, no BOM",
-    "generated_by": "python difflib.unified_diff (n=3), 按字节写出，不做 git apply 校验"
+    "generated_by": "python difflib.unified_diff (n=3)；基线由旧 patch 在旧 snapshot 副本上 git apply -R 反套得到；新 patch 已用 git -c core.autocrlf=false apply 校验"
   },
   "files": [
     {
@@ -35,8 +35,8 @@
       "target": "backends/polystrata/engine/src/poly/qwen4.hpp",
       "bytes": 37280,
       "sha256": "83ADDF9BF5579A95E77894C4FB45B996491D3FA1C210E9905E438293AD1EE264",
-      "baseline_bytes": 38039,
-      "baseline_sha256": "1AE454BE722E9A56D1DD8F6802B7F5E33009A389790361FA0DDB074178CE3357",
+      "baseline_bytes": 37308,
+      "baseline_sha256": "4D8F801C00B32A0435C3A982152D94962629925316201F6B43D22B5E5B68520E",
       "insertions": 1,
       "deletions": 1
     },
@@ -44,11 +44,11 @@
       "path": "engine/src/poly/engine.cpp",
       "snapshot": "snapshot/engine/src/poly/engine.cpp",
       "target": "backends/polystrata/engine/src/poly/engine.cpp",
-      "bytes": 893419,
-      "sha256": "A1368B0C4E078F27DFEF9F7C4B0E93F5D25DDBB63347A14B761093FFC41C51D8",
-      "baseline_bytes": 904941,
-      "baseline_sha256": "4DFE97228CDDE269F8B8E202390C300FBEE7638061A2413CE714CFA88062EC4D",
-      "insertions": 146,
+      "bytes": 893909,
+      "sha256": "336F829FB4A492C80A8C5B9D6DAB9D32E24078887AF51A538D9AE6EDE1028B67",
+      "baseline_bytes": 886970,
+      "baseline_sha256": "3AA1BED1AC5762A9EACD993CA750D0A315500B4F3B22CAF2E58AD5F473A48F44",
+      "insertions": 153,
       "deletions": 25
     },
     {
@@ -75,34 +75,118 @@
     }
   ],
   "excluded": [
-    {"file": "engine/CMakeLists.txt", "reason": "本轮无预填充/HIP 相关改动，移出 4 文件补丁"},
-    {"file": "engine/cmake/strata_poly.cmake", "reason": "同上"},
-    {"file": "engine/include/strata/artifact/gguf_reader.hpp", "reason": "同上"},
-    {"file": "engine/include/strata/poly/kernels.hpp", "reason": "同上"},
-    {"file": "engine/include/strata/poly/vram_budget.hpp", "reason": "同上"},
-    {"file": "engine/src/kernels/cuda/dense_i8_tc.cu", "reason": "同上"},
-    {"file": "engine/src/kernels/cuda/iq_kernels.cu", "reason": "同上"},
-    {"file": "engine/src/poly/cpu_experts.cpp", "reason": "同上"},
-    {"file": "engine/src/poly/cpu_iq_avx2_8row.inc", "reason": "同上"},
-    {"file": "engine/src/poly/dense_tc.cu", "reason": "同上"},
-    {"file": "engine/src/poly/engine.hpp", "reason": "同上"},
-    {"file": "engine/src/poly/gemma4.cpp", "reason": "同上"},
-    {"file": "engine/src/poly/gemma4.hpp", "reason": "同上"},
-    {"file": "engine/src/poly/inkling2.cpp", "reason": "同上"},
-    {"file": "engine/src/poly/inkling2.cu", "reason": "同上"},
-    {"file": "engine/src/poly/inkling2.hpp", "reason": "同上"},
-    {"file": "engine/src/poly/inkling2_kernels.hpp", "reason": "同上"},
-    {"file": "engine/src/poly/inkling2_pictures.cpp", "reason": "同上"},
-    {"file": "engine/src/poly/kernels.cu", "reason": "同上"},
-    {"file": "engine/src/poly/mmq_own.cu", "reason": "同上"},
-    {"file": "engine/src/poly/prefill_q8_gemm.cu", "reason": "同上"},
-    {"file": "engine/src/poly/qwen35.cpp", "reason": "同上"},
-    {"file": "engine/src/poly/qwen35.hpp", "reason": "同上"},
-    {"file": "engine/src/poly/vram_budget_test.cpp", "reason": "同上"},
-    {"file": "engine/src/poly/qwen4.cpp", "reason": "相对 rk4v4 快照无变化"},
-    {"file": "engine/src/poly/qwen4.cu", "reason": "相对 rk4v4 快照无变化"},
-    {"file": "engine/src/poly/main.cpp", "reason": "相对 rk4v4 快照无变化"},
-    {"file": "engine/src/poly/kvmem.cpp", "reason": "rk4v4 补丁已含，本轮无变化"}
+    {
+      "file": "engine/CMakeLists.txt",
+      "reason": "本轮无预填充/HIP 相关改动，移出 4 文件补丁"
+    },
+    {
+      "file": "engine/cmake/strata_poly.cmake",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/include/strata/artifact/gguf_reader.hpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/include/strata/poly/kernels.hpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/include/strata/poly/vram_budget.hpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/kernels/cuda/dense_i8_tc.cu",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/kernels/cuda/iq_kernels.cu",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/cpu_experts.cpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/cpu_iq_avx2_8row.inc",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/dense_tc.cu",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/engine.hpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/gemma4.cpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/gemma4.hpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/inkling2.cpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/inkling2.cu",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/inkling2.hpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/inkling2_kernels.hpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/inkling2_pictures.cpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/kernels.cu",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/mmq_own.cu",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/prefill_q8_gemm.cu",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/qwen35.cpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/qwen35.hpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/vram_budget_test.cpp",
+      "reason": "同上"
+    },
+    {
+      "file": "engine/src/poly/qwen4.cpp",
+      "reason": "相对 rk4v4 快照无变化"
+    },
+    {
+      "file": "engine/src/poly/qwen4.cu",
+      "reason": "相对 rk4v4 快照无变化"
+    },
+    {
+      "file": "engine/src/poly/main.cpp",
+      "reason": "相对 rk4v4 快照无变化"
+    },
+    {
+      "file": "engine/src/poly/kvmem.cpp",
+      "reason": "rk4v4 补丁已含，本轮无变化"
+    }
   ],
   "tested_env": {
     "vram_budget_mib": 320000,
@@ -111,7 +195,12 @@
     "kv_cache": "rk4v4",
     "mtp": 3,
     "platform": "Windows HIP gfx1100 (RX 7900 XTX)",
-    "env": ["STRATA_HIP_PROMPT_LEND=1", "STRATA_VMM_NO_REUSE=1", "STRATA_VRAM_PHYSICAL=1"]
+    "env": [
+      "STRATA_HIP_PROMPT_LEND=1",
+      "STRATA_VMM_NO_REUSE=1",
+      "STRATA_VRAM_PHYSICAL=1"
+    ],
+    "note": "2026-12-19 旧版 exe（869C6A80…）的测试环境；2026-12-20 新版 exe（285562DB…）真机回归待补"
   },
   "verification": {
     "patch_file_headers": 4,
@@ -119,8 +208,11 @@
     "snapshot_files": 4,
     "snapshot_sha256_match_source": true,
     "crlf_bytes_in_patch": 0,
-    "git_apply_check": "未做（按字节生成，避免 Windows CRLF 干扰）",
-    "runtime": "UE5 文档 21771 token 预填充 1236 tok/s；借出 205 专家后回满 10496；无崩溃"
+    "git_apply_check": "已做：git -c core.autocrlf=false apply --check 通过，并实际套用到基线临时副本，4 文件 SHA256 与 snapshot 一致",
+    "runtime": "2026-12-19 旧版 exe：UE5 文档 21771 token 预填充 1236 tok/s；借出 205 专家后回满 10496；无崩溃。2026-12-20 新版 exe（默认开启前两项修复）已编译并部署，真机回归待补。"
   },
-  "license": {"repo": "CC0-1.0", "polystrata": "MIT"}
+  "license": {
+    "repo": "CC0-1.0",
+    "polystrata": "MIT"
+  }
 }

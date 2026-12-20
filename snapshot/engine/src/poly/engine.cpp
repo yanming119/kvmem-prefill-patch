@@ -5,11 +5,15 @@
 constexpr const char* kKvTypeRk4v4Name = "rk4v4";
 
 #include <cstdlib>
+// Whether the prompt's buffers are lent.  Default ON: even when this build defines STRATA_VMM_NO_PROMPT_LEND,
+// lending stays on unless the user explicitly sets STRATA_HIP_PROMPT_LEND=0 (unset or empty -> default true,
+// =1 -> true, =0 -> false).
 static bool hip_prompt_lend_enabled() {
 #ifdef STRATA_VMM_NO_PROMPT_LEND
     static const bool enabled = [] {
         const char* env = std::getenv("STRATA_HIP_PROMPT_LEND");
-        return env && env[0] == '1';
+        if (!env || env[0] == '\0') return true;
+        return std::strcmp(env, "0") != 0;
     }();
     return enabled;
 #else
@@ -17,11 +21,14 @@ static bool hip_prompt_lend_enabled() {
 #endif
 }
 
-// STRATA_VMM_NO_REUSE=1: when re-reserving VRAM addresses after freeing them, pass nullptr as the hint
-// instead of the old address, so the driver picks a fresh location.  Non-empty and != "0" enables it.
+// STRATA_VMM_NO_REUSE: when re-reserving VRAM addresses after freeing them, pass nullptr as the hint instead of
+// the old address, so the driver picks a fresh location.  Default ON: reusing a freed address can leave a dangling
+// memRef_ (0xC0000005), so it is off only when the user explicitly sets STRATA_VMM_NO_REUSE=0; unset or empty ->
+// default true, =1 -> true.
 static bool vmm_no_reuse_enabled() {
     const char* env = std::getenv("STRATA_VMM_NO_REUSE");
-    return env && env[0] != '\0' && std::strcmp(env, "0") != 0;
+    if (!env || env[0] == '\0') return true;
+    return std::strcmp(env, "0") != 0;
 }
 
 #include "basinkv.hpp"

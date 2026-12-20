@@ -13,17 +13,21 @@ diff --git a/engine/src/poly/qwen4.hpp b/engine/src/poly/qwen4.hpp
 diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
 --- a/engine/src/poly/engine.cpp
 +++ b/engine/src/poly/engine.cpp
-@@ -3,6 +3,26 @@
+@@ -3,6 +3,33 @@
  #include "engine.hpp"
  // rk4v4 (KvFmt::kRk4v4): Lloyd-Max 4-bit + Hadamard d256; cache sizing routes like kQ8_0
  constexpr const char* kKvTypeRk4v4Name = "rk4v4";
 +
 +#include <cstdlib>
++// Whether the prompt's buffers are lent.  Default ON: even when this build defines STRATA_VMM_NO_PROMPT_LEND,
++// lending stays on unless the user explicitly sets STRATA_HIP_PROMPT_LEND=0 (unset or empty -> default true,
++// =1 -> true, =0 -> false).
 +static bool hip_prompt_lend_enabled() {
 +#ifdef STRATA_VMM_NO_PROMPT_LEND
 +    static const bool enabled = [] {
 +        const char* env = std::getenv("STRATA_HIP_PROMPT_LEND");
-+        return env && env[0] == '1';
++        if (!env || env[0] == '\0') return true;
++        return std::strcmp(env, "0") != 0;
 +    }();
 +    return enabled;
 +#else
@@ -31,16 +35,19 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
 +#endif
 +}
 +
-+// STRATA_VMM_NO_REUSE=1: when re-reserving VRAM addresses after freeing them, pass nullptr as the hint
-+// instead of the old address, so the driver picks a fresh location.  Non-empty and != "0" enables it.
++// STRATA_VMM_NO_REUSE: when re-reserving VRAM addresses after freeing them, pass nullptr as the hint instead of
++// the old address, so the driver picks a fresh location.  Default ON: reusing a freed address can leave a dangling
++// memRef_ (0xC0000005), so it is off only when the user explicitly sets STRATA_VMM_NO_REUSE=0; unset or empty ->
++// default true, =1 -> true.
 +static bool vmm_no_reuse_enabled() {
 +    const char* env = std::getenv("STRATA_VMM_NO_REUSE");
-+    return env && env[0] != '\0' && std::strcmp(env, "0") != 0;
++    if (!env || env[0] == '\0') return true;
++    return std::strcmp(env, "0") != 0;
 +}
  
  #include "basinkv.hpp"
  #ifdef STRATA_KVMEM
-@@ -761,7 +781,7 @@
+@@ -761,7 +788,7 @@
  #endif
  }
  
@@ -49,7 +56,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
  // The mirror's lock line: the NVIDIA driver pins past RLIMIT_MEMLOCK (under `ulimit -l 8192` it pinned 3.3 GiB of
  // Qwen3.6's experts, driver 580 on Linux).
  std::string memlock_note() {
-@@ -792,7 +812,7 @@
+@@ -792,7 +819,7 @@
  #endif
  
  void free_pieces(std::vector<MirrorPiece>& pieces) {
@@ -58,7 +65,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
      for (const MirrorPiece& p : pieces) {
          if (!p.base) continue;
          if (p.registered) {
-@@ -2345,6 +2365,12 @@
+@@ -2345,6 +2372,12 @@
  void Engine::vmm_unmap(Mapped& m, size_t bytes) {
      const size_t had = m.mapped;
  #ifdef STRATA_VMM_RELEASE_WITH_ADDRESSES
@@ -71,7 +78,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
      size_t free0 = 0;
      if (!pool_on_ && vmm_release_frees() && m.mapped > bytes) {
          size_t t = 0;
-@@ -2402,10 +2428,11 @@
+@@ -2402,10 +2435,11 @@
      const CUdeviceptr was = m.base;
      must(cuMemAddressFree(m.base, m.reserved), "freeing the addresses");
      CUdeviceptr p = 0;
@@ -86,7 +93,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
          std::abort();
      }
      CUmemAccessDesc access = {};
-@@ -2419,6 +2446,41 @@
+@@ -2419,6 +2453,41 @@
          at += n;
      }
      vmm_settle();   // the slots and the recorded launches point into these pieces: nothing may run before they are back
@@ -128,7 +135,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
      // amdgpu counts the VRAM as free 2 to 5 ms later: a reading before that (mind_vram()'s log line, cover()) is
      // short by what was given back.  At most 100 ms, as another program may take VRAM meanwhile.
      const size_t back = (had - m.mapped) / 8 * 7, want = free_b + back;
-@@ -5320,6 +5382,7 @@
+@@ -5320,6 +5389,7 @@
  // The thread and the stream that bring experts into the cache while an answer is written (follow()).
  void Engine::start_swaps() {
      if (swap_ || cached_ == 0 || opt_.expert_swaps == 0) return;
@@ -136,7 +143,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
      OnCard here(device_, split_);
  #if defined(STRATA_GPU_METAL)
      if (opt_.metal_balanced && all_cached()) return;
-@@ -6289,6 +6352,21 @@
+@@ -6289,6 +6359,21 @@
      return (size_t) std::min<uint64_t>(room, (uint64_t) SIZE_MAX);
  }
  
@@ -158,7 +165,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
  void Engine::take_prompt(int need_rows) {
      finish_async_loan_return(true);
      int want_rows = rows_;
-@@ -6324,6 +6402,8 @@
+@@ -6324,6 +6409,8 @@
          shrink_cache(need);
          held_is_budget();
          prompt_cut_ += had - arena_.mapped;
@@ -167,7 +174,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
      }
      if (pool_on_ && pool_claimed_ && vpool_bytes() < want) {
          size_t claimed = 0;
-@@ -6359,7 +6439,7 @@
+@@ -6359,7 +6446,7 @@
  // layout for a prompt's batch among them: a call of a few tokens has its own.
  void Engine::lend_prompt() {
      if (two_scratch_ && prompt_scratch_) use_scratch(false);
@@ -176,7 +183,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
      sync_st("a prompt's buffers");
      const size_t unmapped_prompt = prompt_map_.mapped;
      vmm_unmap(prompt_map_, 0);
-@@ -6377,12 +6457,14 @@
+@@ -6377,12 +6464,14 @@
          want_grow = std::max(want_grow, unmapped_prompt + unmapped_work);
      }
      if (want_grow > 0) {
@@ -197,7 +204,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
      } else {
          held_is_budget();
      }
-@@ -6589,7 +6671,7 @@
+@@ -6589,7 +6678,7 @@
  // bits then differ from one round's; the margin keeps that to a cache that lost more than the attention caches take,
  // which a frozen cache never does.  STRATA_POLY_STAGE_FIT=0 keeps the whole layer.
  void Engine::trim_stage() {
@@ -206,7 +213,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
      constexpr int kStageSpare = 4, kAheadSlots = 4;
      if (!stage_trims_ || !mmq_ || !stage_ || !exp_ || all_cached()) return;
      // what the cache may still give up: the attention caches still to map, and the reserve that mind_vram() keeps
-@@ -6727,7 +6809,24 @@
+@@ -6727,7 +6816,24 @@
          vmm_map(arena_, std::min(arena_.mapped + bytes, arena_.reserved), kArenaPiece, "the expert cache");
      } catch (const std::runtime_error&) {
      }
@@ -232,7 +239,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
      zero_vram(exp_ + exp_at_, arena_.mapped - exp_at_);   // the new slots' tails
      std::stable_sort(cands.begin(), cands.end(),
                       [](const Cand& a, const Cand& b) { return a.value != b.value ? a.value > b.value : a.e < b.e; });
-@@ -8182,10 +8281,7 @@
+@@ -8182,10 +8288,7 @@
  #endif
      trim_stage();
      ensure_stage();
@@ -244,7 +251,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
  #if !defined(STRATA_GPU_METAL)
      if (mmq_ && !all_cached()) stage_pins();
  #endif
-@@ -8808,7 +8904,7 @@
+@@ -8808,7 +8911,7 @@
      // there nothing is lent, so the scratch keeps one layout, and a call of a few tokens never finds the prompt's
      // layout left in place (which kept graph replay off for every later step).
  #ifdef STRATA_VMM_NO_PROMPT_LEND
@@ -253,7 +260,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
  #else
      const bool lends = vmm_ && !split_ && !elastic_enabled_ && std::max(opt_.window, most_step) < kStageRows;
  #endif
-@@ -8816,7 +8912,16 @@
+@@ -8816,7 +8919,16 @@
                     std::max(opt_.window, most_step) < kStageRows && lends;
  #ifdef STRATA_KVMEM
      if (opt_.memory.budget) {
@@ -271,7 +278,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
          two_scratch_ = false;
  #else
          // Use native small decode graphs for single managed sequences. An explicit elastic workspace
-@@ -8843,6 +8948,10 @@
+@@ -8843,6 +8955,10 @@
          shared_scratch();
          assign_scratch();
      }
@@ -282,7 +289,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
  
      const int q_max = std::max({n_embd_, n_ff_, n_ff_exp_, n_ff_shexp_, widest(), 256});
      const size_t q8_rows = std::max(n, (size_t) card_rows());
-@@ -9086,7 +9195,10 @@
+@@ -9086,7 +9202,10 @@
          // and 1,000 tokens no slower.  Without the widening, 128 MiB read 6,000 tokens 20% slower.  ROCm keeps the old
          // default: it gives back VRAM only with its addresses (vmm_unmap()), and a read's widening is untested there.
          const bool widens = vmm_ && !split_;
@@ -294,7 +301,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
          const bool lend = false;
  #else
          const bool lend = widens;
-@@ -9106,7 +9218,7 @@
+@@ -9106,7 +9225,7 @@
                                     std::min((size_t) read_mib << 20, layers_wide * (size_t) n_expert_ * one_expert));
              stage_wide1_ = std::max(stage_bytes_, std::min((size_t) read_mib << 20, (size_t) n_expert_ * one_expert));
          }
@@ -303,7 +310,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
          // trim_stage(): mapped in pieces, which it gives back once the cache is filled.  Not a cudaMalloc it frees and
          // makes again smaller: on ROCm 7.2.4 (an RX 9070 XT) the expert cache's addresses then could not be reserved
          // again where they were the next time it gave VRAM back (vmm_unmap()), and the engine stopped.
-@@ -12925,14 +13037,23 @@
+@@ -12925,14 +13044,23 @@
  }
  
  void Engine::build_mirror() {
@@ -329,7 +336,7 @@ diff --git a/engine/src/poly/engine.cpp b/engine/src/poly/engine.cpp
          if (opt_.lock_experts && !all_cached() && !bounded_pinned_ && !cold_lut_active())
              std::fprintf(stderr, "strata-poly: --lock-experts: no pinned copy of the experts outside VRAM in this setup, "
                                   "so their pages in the model file are locked\n");
-@@ -12942,7 +13063,7 @@
+@@ -12942,7 +13070,7 @@
      const bool win_direct = should_win_direct_mirror();
      // On Windows, auto-enable cache-less IOCP pinned mirror when host RAM headroom allows (>= expert_bytes + 2 GiB),
      // with STRATA_POLY_WIN_DIRECT=0 rolling back 100% to mapped files.
